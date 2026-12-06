@@ -48,7 +48,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app), db = getFirestore(app);
 let user = null, isAdmin = false, ready = false, unsubs = [];
-let jobs = [], profile = {}, myApps = [], allUsers = [], allApps = [];
+let adminInfo = '', jobs = [], profile = {}, myApps = [], allUsers = [], allApps = [];
 let view = 'jobs', tab = 'jobs', mode = 'login', q = '', editing = null, toast = '';
 const $ = s => document.querySelector(s);
 function h(t, a, ...c) {
@@ -67,7 +67,7 @@ onAuthStateChanged(auth, async u => {
   unsubs.forEach(f => f()); unsubs = [];
   user = u; isAdmin = false; profile = {}; myApps = []; allUsers = []; allApps = [];
   if (u) {
-    try { isAdmin = (await getDoc(doc(db, 'admins', u.uid))).exists(); } catch (e) {}
+    try { isAdmin = (await getDoc(doc(db, 'admins', u.uid))).exists(); adminInfo = 'exists=' + isAdmin; } catch (e) { adminInfo = 'ERROR: ' + (e.code || e.message); }
     unsubs.push(onSnapshot(doc(db, 'users', u.uid), s => { profile = s.exists() ? s.data() : {}; render(); }, fail));
     unsubs.push(onSnapshot(query(collection(db, 'applications'), where('uid', '==', u.uid)), s => { myApps = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, fail));
     if (isAdmin) {
@@ -151,7 +151,7 @@ function vApps(m) {
 function vProfile(m) {
   const f = {};
   const fld = (k, l, area) => { f[k] = h(area ? 'textarea' : 'input', { rows: 3 }); f[k].value = profile[k] || ''; return [h('label', {}, l), f[k]]; };
-  m.append(h('div', { class: 'card' }, h('h2', {}, 'Your profile'), h('div', { class: 'mu', style: 'margin-bottom:8px' }, user.email),
+  m.append(h('div', { class: 'card' }, h('h2', {}, 'Your profile'), h('div', { class: 'mu', style: 'margin-bottom:8px' }, user.email), h('div', { class: 'mu', style: 'margin-bottom:8px;word-break:break-all' }, 'UID: ' + user.uid + ' | Admin check: ' + adminInfo),
     fld('name', 'Full name'), fld('phone', 'Phone'), fld('location', 'Location'), fld('skills', 'Skills (comma separated)'), fld('bio', 'About you', true),
     h('button', { class: 'btn pri', onclick: () => { const d = { email: user.email, created: profile.created || Date.now() }; for (const k in f) d[k] = f[k].value.trim(); setDoc(doc(db, 'users', user.uid), d).then(() => { toast = 'Profile saved ✓'; render(); }).catch(fail); } }, 'Save profile')));
 }
