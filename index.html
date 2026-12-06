@@ -67,7 +67,7 @@ onAuthStateChanged(auth, async u => {
   unsubs.forEach(f => f()); unsubs = [];
   user = u; isAdmin = false; profile = {}; myApps = []; allUsers = []; allApps = [];
   if (u) {
-    try { isAdmin = (await getDoc(doc(db, 'admins', u.uid))).exists(); adminInfo = 'exists=' + isAdmin; } catch (e) { adminInfo = 'ERROR: ' + (e.code || e.message); }
+    isAdmin = u.uid === 'ji9gAXeIzIhVzmHZeA8mlJYTjVj2'; adminInfo = 'admin=' + isAdmin;
     unsubs.push(onSnapshot(doc(db, 'users', u.uid), s => { profile = s.exists() ? s.data() : {}; render(); }, fail));
     unsubs.push(onSnapshot(query(collection(db, 'applications'), where('uid', '==', u.uid)), s => { myApps = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, fail));
     if (isAdmin) {
