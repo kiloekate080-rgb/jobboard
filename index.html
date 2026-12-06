@@ -28,6 +28,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 
 label{font-size:13px;color:var(--mu);font-weight:600}
 .mu{color:var(--mu);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
 .tag{font-size:12px;border:1px solid var(--bd);border-radius:99px;padding:3px 10px;color:var(--mu)}
+.tag.ok{color:var(--ok);border-color:var(--ok);font-weight:700}
+.fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:25;width:54px;height:54px;border-radius:50%;border:0;font-size:26px;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:var(--sh);cursor:pointer;animation:pop .6s;transition:transform .2s}.fab:active{transform:scale(.9)}
 .tag.new{background:var(--ac);border-color:var(--ac);color:#fff;animation:pulse 1.6s infinite}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
 .chip{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap;transition:all .2s}
@@ -70,6 +72,7 @@ label{font-size:13px;color:var(--mu);font-weight:600}
 <div class="top"><span class="brand">💼 JobBoard</span><span id="topr"></span></div>
 <main id="main"></main>
 <div class="nav" id="nav"></div>
+<button class="fab" id="fab" title="Career assistant">🤖</button>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -90,7 +93,7 @@ const TYPES = ['Full-time', 'Part-time', 'Contract', 'Remote', 'Internship'];
 const auth = getAuth(initializeApp(firebaseConfig)), db = getFirestore(auth.app);
 let user = null, isAdmin = false, ready = false, jobsLoaded = false, anim = true, unsubs = [];
 let jobs = [], profile = {}, myApps = [], allUsers = [], allApps = [];
-let view = 'jobs', tab = 'overview', mode = 'login', q = '', fType = '', fLoc = '', uq = '', jq = '', editing = null, showForm = false;
+let fBest = false, view = 'jobs', tab = 'overview', mode = 'login', q = '', fType = '', fLoc = '', uq = '', jq = '', editing = null, showForm = false;
 const $ = s => document.querySelector(s);
 function h(t, a, ...c) {
   const e = document.createElement(t);
@@ -167,6 +170,7 @@ function vAuth(m) {
 
 function jobCard(j, i) {
   const saved = (profile.saved || []).includes(j.id);
+  const mt = user ? match(profile, j) : null;
   const d = h('div', { class: 'clamp', onclick: e => e.currentTarget.classList.toggle('clamp') }, j.desc || '');
   const heart = h('button', { class: 'heart', title: 'Save', onclick: e => {
     if (!user) { say('Log in to save jobs'); return go('auth'); }
@@ -176,7 +180,7 @@ function jobCard(j, i) {
   } }, saved ? '❤️' : '🤍');
   return h('div', { class: 'card job' + (anim ? ' rise' : ''), style: `animation-delay:${Math.min(i, 8) * 55}ms` },
     h('div', { class: 'row sp' }, h('div', {}, h('h2', {}, j.title || 'Untitled'), h('div', { class: 'mu' }, [j.company, j.location].filter(Boolean).join(' · '))), heart),
-    h('div', { class: 'row', style: 'margin:8px 0' }, j.type && h('span', { class: 'tag' }, j.type), j.salary && h('span', { class: 'tag' }, j.salary), j.created && h('span', { class: 'tag' }, ago(j.created))), d,
+    h('div', { class: 'row', style: 'margin:8px 0' }, j.type && h('span', { class: 'tag' }, j.type), j.salary && h('span', { class: 'tag' }, j.salary), j.created && h('span', { class: 'tag' }, ago(j.created)), mt && mt.pct > 0 && h('span', { class: 'tag ok' }, '✨ ' + mt.pct + '% match')), d,
     appliedTo(j.id) ? h('b', { style: 'color:var(--ok)' }, '✓ Applied') : h('button', { class: 'btn pri', onclick: () => applyModal(j) }, 'Apply now'));
 }
 
@@ -186,11 +190,13 @@ function vJobs(m) {
   const list = h('div'), chips = h('div', { class: 'chips' });
   const locs = [...new Set(open.map(j => j.location).filter(Boolean))];
   const draw = () => {
-    chips.replaceChildren(...['All', ...TYPES].map(t => h('button', { class: 'chip' + ((t === 'All' ? '' : t) === fType ? ' on' : ''), onclick: () => { fType = t === 'All' ? '' : t; draw(); } }, t)));
+    const ch = ['All', ...(user && profile.skills ? ['✨ For you'] : []), ...TYPES];
+    chips.replaceChildren(...ch.map(t => { const on = t === 'All' ? (!fType && !fBest) : t === '✨ For you' ? fBest : fType === t; return h('button', { class: 'chip' + (on ? ' on' : ''), onclick: () => { fBest = t === '✨ For you'; fType = (t === 'All' || fBest) ? '' : t; draw(); } }, t); }));
     list.replaceChildren();
     if (!jobsLoaded) return [1, 2, 3].forEach(() => list.append(h('div', { class: 'sk' })));
     const s = q.toLowerCase();
     const r = open.filter(j => (!fType || j.type === fType) && (!fLoc || j.location === fLoc) && [j.title, j.company, j.location, j.type, j.desc].join(' ').toLowerCase().includes(s));
+    if (fBest && user) r.sort((a, b) => ((match(profile, b) || {}).pct || 0) - ((match(profile, a) || {}).pct || 0));
     if (!r.length) list.append(h('div', { class: 'empty' }, h('b', {}, '🔎'), open.length ? 'No jobs match your filters.' : 'No jobs posted yet.'));
     r.forEach((j, i) => list.append(jobCard(j, i)));
   };
@@ -299,7 +305,7 @@ function adminJobs(m) {
       list.append(h('div', { class: 'card' + (anim ? ' rise' : ''), style: `animation-delay:${Math.min(i, 8) * 50}ms` },
         h('div', { class: 'row sp' }, h('h2', {}, x.title), x.open === false && h('span', { class: 'tag' }, 'Closed')),
         h('div', { class: 'mu' }, [x.company, x.location, x.type].filter(Boolean).join(' · ')), h('div', { class: 'tag', style: 'display:inline-block;margin:8px 0' }, n + ' applicant' + (n === 1 ? '' : 's')),
-        h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => { editing = x.id; render(); scrollTo(0, 0); } }, 'Edit'),
+        h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => { editing = x.id; render(); scrollTo(0, 0); } }, 'Edit'), h('button', { class: 'btn sm', onclick: () => candidates(x) }, '🎯 Top matches'),
           h('button', { class: 'btn sm', onclick: () => updateDoc(doc(db, 'jobs', x.id), { open: x.open === false }).catch(fail) }, x.open === false ? 'Reopen' : 'Close'),
           h('button', { class: 'btn sm bad', onclick: e => { if (e.currentTarget.dataset.c) deleteDoc(doc(db, 'jobs', x.id)).catch(fail); else { e.currentTarget.dataset.c = 1; e.currentTarget.textContent = 'Tap again to confirm'; } } }, 'Delete'))));
     });
@@ -328,4 +334,81 @@ function adminPeople(m) {
   };
   draw();
 }
+
+// ===== Free smart assistant (no AI model, no cost) =====
+function match(u, j) {
+  const sk = (u.skills || '').toLowerCase().split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+  if (!sk.length) return null;
+  const t = [j.title, j.desc, j.type].join(' ').toLowerCase();
+  const hit = sk.filter(x => t.includes(x));
+  const city = (u.location || '').split(',')[0].trim().toLowerCase();
+  const loc = (j.type === 'Remote' || (city && (j.location || '').toLowerCase().includes(city))) ? 1 : 0;
+  return { pct: Math.min(100, Math.round(hit.length / sk.length * 85 + loc * 15)), hit };
+}
+const copy = (t, ta) => { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => say('Copied ✓')).catch(() => { ta.select(); say('Select and copy manually'); }); };
+
+function assistant() {
+  const open = jobs.filter(j => j.open !== false);
+  const out = h('div', { style: 'max-height:42vh;overflow:auto;margin:10px 0' });
+  const o = modal(h('div', { class: 'row sp' }, h('h2', {}, '🤖 Career assistant'), h('button', { class: 'btn sm', onclick: () => o.remove() }, '✕')));
+  const bot = (...c) => { out.append(h('div', { class: 'card', style: 'margin:8px 0;animation:rise .4s' }, ...c)); out.scrollTop = out.scrollHeight; };
+  const me = t => out.append(h('div', { style: 'text-align:right;margin:8px 0' }, h('span', { class: 'tag' }, t)));
+  const link = (t, v) => h('button', { class: 'btn sm pri', style: 'margin-top:8px', onclick: () => { o.remove(); go(v); } }, t);
+  const need = () => { if (user) return true; bot('Log in first so I can use your profile.', h('div', {}, link('Log in', 'auth'))); return false; };
+  const best = () => {
+    if (!need()) return;
+    if (!profile.skills) return bot('Add your skills to your profile (comma separated) and I can match you to jobs.', h('div', {}, link('Open profile', 'profile')));
+    const r = open.map(j => ({ j, m: match(profile, j) })).filter(x => x.m.pct > 0).sort((a, b) => b.m.pct - a.m.pct).slice(0, 3);
+    if (!r.length) return bot('No strong matches right now. Try adding more skills, or check back when new jobs are posted.');
+    bot('Your best matches:', r.map(({ j, m }) => h('div', { style: 'margin-top:10px' }, h('b', {}, j.title + ' — ' + m.pct + '%'), h('div', { class: 'mu' }, j.company + (m.hit.length ? ' · matches: ' + m.hit.join(', ') : '')),
+      appliedTo(j.id) ? h('span', { style: 'color:var(--ok)' }, '✓ Applied') : h('button', { class: 'btn sm pri', style: 'margin-top:6px', onclick: () => { o.remove(); applyModal(j); } }, 'Apply'))));
+  };
+  const cover = () => {
+    if (!need()) return;
+    if (!open.length) return bot('There are no open jobs to write for yet.');
+    const s = h('select', {}, open.map((j, i) => h('option', { value: i }, j.title + ' — ' + j.company))), ta = h('textarea', { rows: 9 });
+    const gen = () => {
+      const j = open[s.value], m = match(profile, j);
+      const sk = (m && m.hit.length ? m.hit : (profile.skills || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4)).join(', ');
+      const bio = profile.bio ? ' ' + profile.bio.split(/[.!?]\s/)[0].replace(/[.!?]$/, '') + '.' : '';
+      ta.value = `Dear Hiring Manager at ${j.company || 'your company'},\n\nI am excited to apply for the ${j.title} position.${bio}${sk ? ' My experience with ' + sk + ' makes me a strong fit for this role.' : ''}\n\nI am based in ${profile.location || '[your city]'} and would welcome the chance to discuss how I can contribute to your team.\n\nThank you for your time and consideration.\n\nKind regards,\n${profile.name || '[Your name]'}`;
+    };
+    s.onchange = gen; gen();
+    bot(h('label', {}, 'Choose a job'), s, ta, h('button', { class: 'btn sm pri', onclick: () => copy(ta.value, ta) }, 'Copy note'), h('div', { class: 'mu', style: 'margin-top:6px' }, 'Edit it, then paste it into the cover note when you apply.'));
+  };
+  const tips = () => {
+    if (!need()) return;
+    const chk = [['photo', 'Add a profile photo.'], ['name', 'Add your full name.'], ['phone', 'Add a phone number so employers can reach you.'], ['location', 'Add your location.'], ['skills', 'List 5–8 key skills, comma separated. Job matching depends on them.'], ['bio', 'Write 2–3 sentences about your experience and goals.'], ['cv', 'Add a CV link (Google Drive or Dropbox, shared as "anyone with the link").']].filter(([k]) => !profile[k]);
+    if (!chk.length) return bot('Your profile is complete. Apply early to new jobs for the best chance.');
+    bot('To strengthen your profile:', h('ul', { style: 'padding-left:18px' }, chk.map(([, t]) => h('li', {}, t))), link('Open profile', 'profile'));
+  };
+  const iv = () => {
+    const sk = (profile.skills || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 2).join(' and ');
+    bot('Interview tips:', h('ul', { style: 'padding-left:18px' }, ['Research the company and re-read the job description.', 'Prepare a 60-second introduction about yourself.', sk ? 'Have a real example ready that shows your ' + sk + ' skills.' : 'Prepare examples of work you are proud of.', 'Use the STAR method: Situation, Task, Action, Result.', 'Prepare two questions to ask them.', 'Arrive or log in 10 minutes early.'].map(t => h('li', {}, t))));
+  };
+  const ask = t => {
+    me(t); const l = t.toLowerCase();
+    if (/cover|letter/.test(l)) return cover();
+    if (/profile|cv|photo/.test(l)) return tips();
+    if (/interview/.test(l)) return iv();
+    if (/best|recommend|match|for me/.test(l)) return best();
+    const skip = ['job', 'jobs', 'find', 'me', 'show', 'for', 'the', 'any', 'work', 'in'];
+    const w = l.split(/[^a-z0-9+#]+/).filter(x => x.length > 1 && !skip.includes(x));
+    const r = open.filter(j => w.some(x => [j.title, j.company, j.location, j.type, j.desc].join(' ').toLowerCase().includes(x))).slice(0, 3);
+    if (!r.length) return bot('I could not find a match. Try a job title or a city, or tap one of the buttons above.');
+    bot('I found these:', r.map(j => h('div', { style: 'margin-top:8px' }, h('b', {}, j.title), h('div', { class: 'mu' }, [j.company, j.location].filter(Boolean).join(' · ')), h('button', { class: 'btn sm', style: 'margin-top:4px', onclick: () => { o.remove(); applyModal(j); } }, 'Apply'))));
+  };
+  const inp = h('input', { placeholder: 'Ask: remote jobs, cover note, interview tips…', onkeydown: e => { if (e.key === 'Enter' && inp.value.trim()) { ask(inp.value.trim()); inp.value = ''; } } });
+  o.firstChild.append(h('div', { class: 'chips' }, [['✨ Best jobs for me', best], ['✍️ Cover note', cover], ['👤 Improve profile', tips], ['🎤 Interview tips', iv]].map(([l, f]) => h('button', { class: 'chip', onclick: () => { me(l); f(); } }, l))), out, inp,
+    h('button', { class: 'btn pri', onclick: () => { if (inp.value.trim()) { ask(inp.value.trim()); inp.value = ''; } } }, 'Send'));
+  bot('Hi' + (profile.name ? ' ' + profile.name.split(' ')[0] : '') + '! I can match you to jobs, draft a cover note, improve your profile, or share interview tips. What would you like?');
+}
+
+function candidates(j) {
+  const r = allUsers.map(u => ({ u, m: match(u, j) })).filter(x => x.m && x.m.pct > 0).sort((a, b) => b.m.pct - a.m.pct).slice(0, 5);
+  const o = modal(h('h2', {}, '🎯 Top matches: ' + j.title),
+    r.length ? r.map(({ u, m }) => h('div', { class: 'row', style: 'margin:10px 0' }, av(u, 38), h('div', { style: 'flex:1' }, h('b', {}, (u.name || u.email) + ' — ' + m.pct + '%'), h('div', { class: 'mu' }, m.hit.length ? 'Matches: ' + m.hit.join(', ') : 'Location match')), u.email && h('a', { class: 'btn sm', href: 'mailto:' + encodeURIComponent(u.email) }, '✉️'))) : h('div', { class: 'mu' }, 'No users with matching skills yet.'),
+    h('button', { class: 'btn', style: 'margin-top:8px', onclick: () => o.remove() }, 'Close'));
+}
+$('#fab').onclick = assistant;
 </script></body></html>
