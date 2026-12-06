@@ -1,40 +1,80 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
 <title>JobBoard</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#14171f;--mu:#667;--ac:#2f5bea;--bd:#e1e4ea;--ok:#168a48;--bad:#c63a3a}
-@media (prefers-color-scheme:dark){:root{--bg:#13151a;--card:#1c1f26;--tx:#eceef2;--mu:#9aa1ad;--ac:#7399ff;--bd:#2c313b;--ok:#4cc380;--bad:#ef7676;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:14px 16px 6px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:20px;margin:0}h2{font-size:17px;margin:0 0 8px}
-nav{display:flex;gap:8px;padding:6px 16px 10px;overflow-x:auto}
+:root{--bg:#f4f5fb;--card:#fff;--tx:#161a2b;--mu:#6b7087;--ac:#4f46e5;--ac2:#7c3aed;--bd:#e5e7f2;--ok:#12a150;--bad:#d64545;--sh:0 4px 18px rgba(40,40,100,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1119;--card:#191c28;--tx:#eceef7;--mu:#9a9fb6;--ac:#8b85ff;--ac2:#a78bfa;--bd:#2a2e40;--ok:#4cc380;--bad:#ef7676;--sh:0 4px 18px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 button,input,textarea,select{font:inherit;color:var(--tx)}
-nav button,.btn{border:1px solid var(--bd);background:var(--card);padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
-nav button.on,.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-.btn.bad{color:var(--bad)}.btn.sm{padding:6px 10px;font-size:14px}
-main{padding:0 16px 40px;max-width:720px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-input,textarea,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);margin:4px 0 10px}
-label{font-size:13px;color:var(--mu)}
-.mu{color:var(--mu);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tag{font-size:12px;border:1px solid var(--bd);border-radius:99px;padding:2px 9px;color:var(--mu)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stats div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
-.stats b{display:block;font-size:22px}
-.ok{color:var(--ok)}
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px)}
+.brand{font-weight:800;font-size:20px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+main{padding:4px 16px 20px;max-width:720px;margin:0 auto}
+main.enter{animation:fade .35s ease both}
+h2{font-size:17px;margin:0 0 6px}h3{margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.job:hover{transform:translateY(-2px)}
+.rise{opacity:0;animation:rise .5s cubic-bezier(.2,.8,.2,1) forwards}
+.hero{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:var(--sh)}
+.hero h1{margin:0 0 4px;font-size:22px}.hero p{margin:0;opacity:.9}
+.btn{border:1px solid var(--bd);background:var(--card);padding:10px 16px;border-radius:12px;cursor:pointer;font-weight:600;transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.96)}.btn:hover{filter:brightness(.97)}
+.btn.pri{background:linear-gradient(90deg,var(--ac),var(--ac2));border-color:transparent;color:#fff}
+.btn.bad{color:var(--bad)}.btn.sm{padding:6px 11px;font-size:14px}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);margin:4px 0 10px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 20%,transparent)}
+label{font-size:13px;color:var(--mu);font-weight:600}
+.mu{color:var(--mu);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.tag{font-size:12px;border:1px solid var(--bd);border-radius:99px;padding:3px 10px;color:var(--mu)}
+.tag.new{background:var(--ac);border-color:var(--ac);color:#fff;animation:pulse 1.6s infinite}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.chip{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:6px 14px;cursor:pointer;white-space:nowrap;transition:all .2s}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;margin:6px 0 10px;cursor:pointer}
+.heart{background:none;border:0;font-size:24px;cursor:pointer;padding:0 4px;transition:transform .2s}
+.heart.pop{animation:pop .4s}
+.av{border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:grid;place-items:center;font-weight:700;overflow:hidden;flex:none;animation:pop .5s}
+.av img{width:100%;height:100%;object-fit:cover}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--bd)}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mu);cursor:pointer;position:relative;padding:4px 10px;border-radius:12px;transition:all .2s}
+.nav button span{font-size:20px;transition:transform .25s}
+.nav button.on{color:var(--ac);font-weight:700}.nav button.on span{transform:translateY(-3px) scale(1.15)}
+.badge{position:absolute;top:0;right:4px;background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:1px 5px;animation:pop .4s}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.stat b{display:block;font-size:28px}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:9px;width:var(--w);animation:grow .9s cubic-bezier(.2,.8,.2,1)}
+.steps{display:flex;margin:12px 0 4px}.steps div{flex:1;text-align:center;font-size:11px;color:var(--mu);position:relative}
+.steps div:before{content:'';display:block;width:14px;height:14px;border-radius:50%;background:var(--bd);margin:0 auto 4px;transition:background .4s}
+.steps div.done:before{background:var(--ok)}.steps div.done{color:var(--tx)}.steps div.rej:before{background:var(--bad)}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,10,30,.5);display:grid;place-items:end center;animation:fade .2s}
+.md{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:slide .3s cubic-bezier(.2,.8,.2,1)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222a;backdrop-filter:blur(10px);background:#1d2033;color:#fff;padding:11px 18px;border-radius:99px;z-index:60;animation:toast 3s forwards;max-width:90%}
+.toast.bad{background:var(--bad)}
+.sk{height:130px;border-radius:18px;margin-bottom:12px;background:linear-gradient(90deg,var(--bd) 25%,var(--card) 50%,var(--bd) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+.empty{text-align:center;padding:36px 10px;color:var(--mu)}.empty b{font-size:38px;display:block}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes grow{from{width:0}}
+@keyframes slide{from{transform:translateY(100%)}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,20px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+@keyframes sh{to{background-position:-200% 0}}
+@keyframes pulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){*,*:before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head>
 <body>
-<header><h1>💼 JobBoard</h1><span class="mu" id="who"></span></header>
-<nav id="nav"></nav>
-<main id="main">Loading…</main>
+<div class="top"><span class="brand">💼 JobBoard</span><span id="topr"></span></div>
+<main id="main"></main>
+<div class="nav" id="nav"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ====== FIREBASE CONFIG ======
 const firebaseConfig = {
   apiKey: "AIzaSyDi-eue74CP8hGz_Lmzmia-0Wq12a2aH0c",
   authDomain: "jobboard-4f0f6.firebaseapp.com",
@@ -43,32 +83,42 @@ const firebaseConfig = {
   messagingSenderId: "288241260140",
   appId: "1:288241260140:web:b28ac195243ced490faa49"
 };
-// ==============================================
+const ADMIN_UID = 'ji9gAXeIzIhVzmHZeA8mlJYTjVj2';
+const STATUSES = ['Submitted', 'Reviewing', 'Interview', 'Hired', 'Rejected'];
+const TYPES = ['Full-time', 'Part-time', 'Contract', 'Remote', 'Internship'];
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app), db = getFirestore(app);
-let user = null, isAdmin = false, ready = false, unsubs = [];
-let adminInfo = '', jobs = [], profile = {}, myApps = [], allUsers = [], allApps = [];
-let view = 'jobs', tab = 'jobs', mode = 'login', q = '', editing = null, toast = '';
+const auth = getAuth(initializeApp(firebaseConfig)), db = getFirestore(auth.app);
+let user = null, isAdmin = false, ready = false, jobsLoaded = false, anim = true, unsubs = [];
+let jobs = [], profile = {}, myApps = [], allUsers = [], allApps = [];
+let view = 'jobs', tab = 'overview', mode = 'login', q = '', fType = '', fLoc = '', uq = '', jq = '', editing = null, showForm = false;
 const $ = s => document.querySelector(s);
 function h(t, a, ...c) {
   const e = document.createElement(t);
   for (const k in a || {}) { if (k.startsWith('on')) e[k] = a[k]; else if (k === 'class') e.className = a[k]; else e.setAttribute(k, a[k]); }
-  for (const x of c.flat()) if (x != null && x !== false) e.append(x.nodeType ? x : document.createTextNode(x));
+  for (const x of c.flat(9)) if (x != null && x !== false) e.append(x.nodeType ? x : document.createTextNode(x));
   return e;
 }
-const fail = e => { toast = 'Error: ' + (e.code ? e.code.replace('auth/', '').replace(/-/g, ' ') : e.message); render(); };
+const say = (m, bad) => { const e = h('div', { class: 'toast' + (bad ? ' bad' : '') }, m); document.body.append(e); setTimeout(() => e.remove(), 3000); };
+const fail = e => say('Error: ' + (e.code ? e.code.replace('auth/', '').replace(/-/g, ' ') : e.message), true);
+const ago = t => { const d = (Date.now() - t) / 864e5; return d < 1 ? 'Today' : d < 2 ? 'Yesterday' : Math.floor(d) + ' days ago'; };
+const ini = n => (n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
+const av = (u, s) => { const e = h('div', { class: 'av', style: `width:${s}px;height:${s}px;font-size:${s / 2.6}px` }); if (u && /^data:image\//.test(u.photo || '')) e.append(h('img', { src: u.photo, alt: '' })); else e.textContent = ini(u && (u.name || u.email)); return e; };
+const appliedTo = id => myApps.some(a => a.jobId === id);
+const udoc = () => doc(db, 'users', user.uid);
+const seenKey = () => 'seen_' + user.uid;
+const seenMap = () => { try { return JSON.parse(localStorage.getItem(seenKey()) || '{}'); } catch (e) { return {}; } };
+const unseen = () => user ? myApps.filter(a => a.status !== (seenMap()[a.id] || 'Submitted')).length : 0;
+function countUp(el, n) { if (!anim) return void (el.textContent = n); const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * p); if (p < 1) requestAnimationFrame(f); }; f(t0); }
+function modal(...c) { const o = h('div', { class: 'ov', onclick: e => { if (e.target === o) o.remove(); } }, h('div', { class: 'md' }, c)); document.body.append(o); return o; }
+const go = v => { view = v; anim = true; scrollTo(0, 0); render(); };
 
-onSnapshot(collection(db, 'jobs'), s => {
-  jobs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created || 0) - (a.created || 0)); render();
-}, fail);
-
-onAuthStateChanged(auth, async u => {
+onSnapshot(collection(db, 'jobs'), s => { jobsLoaded = true; jobs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created || 0) - (a.created || 0)); render(); }, fail);
+onAuthStateChanged(auth, u => {
   unsubs.forEach(f => f()); unsubs = [];
-  user = u; isAdmin = false; profile = {}; myApps = []; allUsers = []; allApps = [];
+  user = u; isAdmin = !!u && u.uid === ADMIN_UID; profile = {}; myApps = []; allUsers = []; allApps = [];
   if (u) {
-    isAdmin = u.uid === 'ji9gAXeIzIhVzmHZeA8mlJYTjVj2'; adminInfo = 'admin=' + isAdmin;
-    unsubs.push(onSnapshot(doc(db, 'users', u.uid), s => { profile = s.exists() ? s.data() : {}; render(); }, fail));
+    unsubs.push(onSnapshot(udoc(), s => { profile = s.exists() ? s.data() : {}; render(); }, fail));
     unsubs.push(onSnapshot(query(collection(db, 'applications'), where('uid', '==', u.uid)), s => { myApps = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, fail));
     if (isAdmin) {
       unsubs.push(onSnapshot(collection(db, 'users'), s => { allUsers = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, fail));
@@ -78,122 +128,204 @@ onAuthStateChanged(auth, async u => {
   ready = true; render();
 });
 
+const V = { jobs: vJobs, saved: vSaved, apps: vApps, profile: vProfile, admin: vAdmin, auth: vAuth };
 function render() {
   if (!ready) return;
-  $('#who').textContent = user ? (profile.name || user.email) + (isAdmin ? ' · Admin' : '') : '';
-  const nav = $('#nav'); nav.replaceChildren();
-  const tabs = [['jobs', 'Jobs']];
-  if (user) tabs.push(['apps', 'My applications'], ['profile', 'Profile']);
-  if (isAdmin) tabs.push(['admin', 'Admin']);
-  tabs.forEach(([k, l]) => nav.append(h('button', { class: view === k ? 'on' : '', onclick: () => { view = k; render(); } }, l)));
-  nav.append(user ? h('button', { onclick: () => { view = 'jobs'; signOut(auth); } }, 'Log out') : h('button', { class: view === 'auth' ? 'on' : '', onclick: () => { view = 'auth'; render(); } }, 'Log in / Sign up'));
-  const m = $('#main'); m.replaceChildren();
-  if (toast) { m.append(h('div', { class: 'card' }, toast)); toast = ''; }
-  if ((view === 'apps' || view === 'profile') && !user) view = 'auth';
+  if (['apps', 'profile', 'saved'].includes(view) && !user) view = 'auth';
   if (view === 'admin' && !isAdmin) view = 'jobs';
   if (view === 'auth' && user) view = 'jobs';
-  ({ jobs: vJobs, apps: vApps, profile: vProfile, admin: vAdmin, auth: vAuth })[view](m);
+  const m = $('#main'); m.replaceChildren(); m.classList.remove('enter');
+  if (anim) { void m.offsetWidth; m.classList.add('enter'); }
+  V[view](m);
+  anim = false;
+  $('#topr').replaceChildren(user ? h('button', { class: 'heart', onclick: () => go('profile') }, av(profile.name ? profile : { name: user.email, photo: profile.photo }, 34)) : h('button', { class: 'btn sm pri', onclick: () => go('auth') }, 'Log in'));
+  const items = [['jobs', '🔍', 'Jobs']];
+  if (user) items.push(['saved', '♡', 'Saved'], ['apps', '📄', 'Applied'], ['profile', '👤', 'Profile']);
+  if (isAdmin) items.push(['admin', '⚙️', 'Admin']);
+  const n = $('#nav'); n.replaceChildren();
+  items.forEach(([k, i, l]) => n.append(h('button', { class: view === k ? 'on' : '', onclick: () => go(k) }, h('span', {}, i), l, k === 'apps' && unseen() ? h('b', { class: 'badge' }, unseen()) : null)));
+  if (!user) n.append(h('button', { class: view === 'auth' ? 'on' : '', onclick: () => go('auth') }, h('span', {}, '🔑'), 'Log in'));
 }
 
 function vAuth(m) {
-  const f = {};
-  const fld = (k, l, type) => { f[k] = h('input', { type: type || 'text', autocomplete: k === 'password' ? 'current-password' : k }); return [h('label', {}, l), f[k]]; };
-  const signup = mode === 'signup';
-  m.append(h('div', { class: 'card' }, h('h2', {}, signup ? 'Create account' : 'Log in'),
-    signup && fld('name', 'Full name'), fld('email', 'Email', 'email'), fld('password', 'Password (min 6 characters)', 'password'),
-    h('div', { class: 'row' },
-      h('button', { class: 'btn pri', onclick: async () => {
-        const email = f.email.value.trim(), pw = f.password.value;
-        try {
-          if (signup) {
-            const c = await createUserWithEmailAndPassword(auth, email, pw);
-            await setDoc(doc(db, 'users', c.user.uid), { name: f.name.value.trim(), email, created: Date.now() });
-          } else await signInWithEmailAndPassword(auth, email, pw);
-          view = 'jobs';
-        } catch (e) { fail(e); }
-      } }, signup ? 'Sign up' : 'Log in'),
-      h('button', { class: 'btn', onclick: () => { mode = signup ? 'login' : 'signup'; render(); } }, signup ? 'I have an account' : 'Create account'),
-      !signup && h('button', { class: 'btn sm', onclick: () => { const e = f.email.value.trim(); if (!e) { toast = 'Enter your email first.'; return render(); } sendPasswordResetEmail(auth, e).then(() => { toast = 'Reset email sent.'; render(); }).catch(fail); } }, 'Forgot password'))));
+  const f = {}, su = mode === 'signup';
+  const fld = (k, l, t) => { f[k] = h('input', { type: t || 'text', autocomplete: k }); return [h('label', {}, l), f[k]]; };
+  m.append(h('div', { class: 'hero' }, h('h1', {}, su ? 'Join JobBoard' : 'Welcome back'), h('p', {}, su ? 'Create your free account to apply.' : 'Log in to apply and track applications.')),
+    h('div', { class: 'card' }, su && fld('name', 'Full name'), fld('email', 'Email', 'email'), fld('password', 'Password (min 6 characters)', 'password'),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn pri', onclick: async () => {
+          const email = f.email.value.trim(), pw = f.password.value;
+          try {
+            if (su) { const c = await createUserWithEmailAndPassword(auth, email, pw); await setDoc(doc(db, 'users', c.user.uid), { name: f.name.value.trim(), email, created: Date.now() }); }
+            else await signInWithEmailAndPassword(auth, email, pw);
+            go('jobs');
+          } catch (e) { fail(e); }
+        } }, su ? 'Sign up' : 'Log in'),
+        h('button', { class: 'btn', onclick: () => { mode = su ? 'login' : 'signup'; go('auth'); } }, su ? 'I have an account' : 'Create account'),
+        !su && h('button', { class: 'btn sm', onclick: () => { const e = f.email.value.trim(); if (!e) return say('Enter your email first', true); sendPasswordResetEmail(auth, e).then(() => say('Reset email sent')).catch(fail); } }, 'Forgot password'))));
 }
 
-const applied = id => myApps.some(a => a.jobId === id);
-function jobCard(j, actions) {
-  return h('div', { class: 'card' }, h('h2', {}, j.title || 'Untitled'),
-    h('div', { class: 'row mu' }, j.company, j.location && '· ' + j.location),
-    h('div', { class: 'row', style: 'margin:8px 0' }, j.type && h('span', { class: 'tag' }, j.type), j.salary && h('span', { class: 'tag' }, j.salary), j.open === false && h('span', { class: 'tag' }, 'Closed')),
-    h('p', { style: 'margin:6px 0 10px;white-space:pre-wrap' }, j.desc || ''), actions);
+function jobCard(j, i) {
+  const saved = (profile.saved || []).includes(j.id);
+  const d = h('div', { class: 'clamp', onclick: e => e.currentTarget.classList.toggle('clamp') }, j.desc || '');
+  const heart = h('button', { class: 'heart', title: 'Save', onclick: e => {
+    if (!user) { say('Log in to save jobs'); return go('auth'); }
+    const s = saved ? profile.saved.filter(x => x !== j.id) : [...(profile.saved || []), j.id];
+    e.currentTarget.classList.add('pop');
+    setDoc(udoc(), { saved: s }, { merge: true }).catch(fail);
+  } }, saved ? '❤️' : '🤍');
+  return h('div', { class: 'card job' + (anim ? ' rise' : ''), style: `animation-delay:${Math.min(i, 8) * 55}ms` },
+    h('div', { class: 'row sp' }, h('div', {}, h('h2', {}, j.title || 'Untitled'), h('div', { class: 'mu' }, [j.company, j.location].filter(Boolean).join(' · '))), heart),
+    h('div', { class: 'row', style: 'margin:8px 0' }, j.type && h('span', { class: 'tag' }, j.type), j.salary && h('span', { class: 'tag' }, j.salary), j.created && h('span', { class: 'tag' }, ago(j.created))), d,
+    appliedTo(j.id) ? h('b', { style: 'color:var(--ok)' }, '✓ Applied') : h('button', { class: 'btn pri', onclick: () => applyModal(j) }, 'Apply now'));
 }
 
 function vJobs(m) {
-  const list = h('div');
+  const open = jobs.filter(j => j.open !== false);
+  m.append(h('div', { class: 'hero' }, h('h1', {}, 'Find your next role'), h('p', {}, jobsLoaded ? open.length + ' open position' + (open.length === 1 ? '' : 's') : 'Loading…')));
+  const list = h('div'), chips = h('div', { class: 'chips' });
+  const locs = [...new Set(open.map(j => j.location).filter(Boolean))];
   const draw = () => {
+    chips.replaceChildren(...['All', ...TYPES].map(t => h('button', { class: 'chip' + ((t === 'All' ? '' : t) === fType ? ' on' : ''), onclick: () => { fType = t === 'All' ? '' : t; draw(); } }, t)));
     list.replaceChildren();
+    if (!jobsLoaded) return [1, 2, 3].forEach(() => list.append(h('div', { class: 'sk' })));
     const s = q.toLowerCase();
-    const r = jobs.filter(j => j.open !== false && [j.title, j.company, j.location, j.type, j.desc].join(' ').toLowerCase().includes(s));
-    if (!r.length) list.append(h('p', { class: 'mu' }, jobs.length ? 'No matching jobs.' : 'No jobs posted yet.'));
-    r.forEach(j => list.append(jobCard(j, applied(j.id) ? h('span', { class: 'ok' }, '✓ Applied') : h('button', { class: 'btn pri', onclick: () => apply(j) }, 'Apply'))));
+    const r = open.filter(j => (!fType || j.type === fType) && (!fLoc || j.location === fLoc) && [j.title, j.company, j.location, j.type, j.desc].join(' ').toLowerCase().includes(s));
+    if (!r.length) list.append(h('div', { class: 'empty' }, h('b', {}, '🔎'), open.length ? 'No jobs match your filters.' : 'No jobs posted yet.'));
+    r.forEach((j, i) => list.append(jobCard(j, i)));
   };
-  m.append(h('input', { placeholder: 'Search title, company, location…', value: q, oninput: e => { q = e.target.value; draw(); } }), list);
+  const sel = h('select', { onchange: e => { fLoc = e.target.value; draw(); } }, h('option', { value: '' }, 'All locations'), locs.map(l => h('option', { value: l }, l)));
+  sel.value = fLoc;
+  m.append(h('input', { placeholder: '🔍 Search title, company, skills…', value: q, oninput: e => { q = e.target.value; draw(); } }), sel, chips, list);
   draw();
 }
 
-function apply(j) {
-  if (!user) { toast = 'Please log in or sign up to apply.'; view = 'auth'; return render(); }
-  if (!profile.name || !profile.phone) { toast = 'Complete your profile (name and phone) before applying.'; view = 'profile'; return render(); }
-  setDoc(doc(db, 'applications', user.uid + '_' + j.id), { uid: user.uid, jobId: j.id, title: j.title || '', company: j.company || '', status: 'Submitted', at: Date.now() }).catch(fail);
+function vSaved(m) {
+  const s = jobs.filter(j => (profile.saved || []).includes(j.id));
+  m.append(h('h3', {}, 'Saved jobs'));
+  if (!s.length) m.append(h('div', { class: 'empty' }, h('b', {}, '🤍'), 'Tap the heart on a job to save it.'));
+  s.forEach((j, i) => m.append(jobCard(j, i)));
+}
+
+function applyModal(j) {
+  if (!user) { say('Log in to apply'); return go('auth'); }
+  if (!profile.name || !profile.phone) { say('Complete your profile first', true); return go('profile'); }
+  const t = h('textarea', { rows: 4, maxlength: 500, placeholder: 'Short note to the employer (optional)' });
+  const o = modal(h('h2', {}, 'Apply: ' + j.title), h('div', { class: 'mu', style: 'margin-bottom:10px' }, j.company), h('label', {}, 'Cover note'), t,
+    h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: () => setDoc(doc(db, 'applications', user.uid + '_' + j.id), { uid: user.uid, jobId: j.id, title: j.title || '', company: j.company || '', status: 'Submitted', at: Date.now(), note: t.value.trim() }).then(() => { o.remove(); say('Application sent ✓'); }).catch(fail) }, 'Send application'), h('button', { class: 'btn', onclick: () => o.remove() }, 'Cancel')));
 }
 
 function vApps(m) {
-  if (!myApps.length) m.append(h('p', { class: 'mu' }, 'You have not applied to any jobs yet.'));
-  myApps.slice().sort((a, b) => b.at - a.at).forEach(x => m.append(h('div', { class: 'card' }, h('h2', {}, x.title), h('div', { class: 'mu' }, x.company + ' · ' + new Date(x.at).toLocaleDateString()), h('span', { class: 'tag' }, x.status))));
+  const prev = seenMap();
+  m.append(h('h3', {}, 'My applications'));
+  if (!myApps.length) m.append(h('div', { class: 'empty' }, h('b', {}, '📄'), 'No applications yet. Find a job and tap Apply.'));
+  const flow = ['Submitted', 'Reviewing', 'Interview', 'Hired'];
+  myApps.slice().sort((a, b) => b.at - a.at).forEach((x, i) => {
+    const idx = flow.indexOf(x.status), rej = x.status === 'Rejected';
+    m.append(h('div', { class: 'card' + (anim ? ' rise' : ''), style: `animation-delay:${Math.min(i, 8) * 55}ms` },
+      h('div', { class: 'row sp' }, h('h2', {}, x.title), x.status !== (prev[x.id] || 'Submitted') && h('span', { class: 'tag new' }, 'Updated')),
+      h('div', { class: 'mu' }, x.company + ' · applied ' + ago(x.at)),
+      h('div', { class: 'steps' }, rej ? h('div', { class: 'rej' }, 'Rejected') : flow.map((s, k) => h('div', { class: k <= idx ? 'done' : '' }, s)))));
+  });
+  const mp = {}; myApps.forEach(a => mp[a.id] = a.status);
+  localStorage.setItem(seenKey(), JSON.stringify(mp));
 }
 
 function vProfile(m) {
   const f = {};
-  const fld = (k, l, area) => { f[k] = h(area ? 'textarea' : 'input', { rows: 3 }); f[k].value = profile[k] || ''; return [h('label', {}, l), f[k]]; };
-  m.append(h('div', { class: 'card' }, h('h2', {}, 'Your profile'), h('div', { class: 'mu', style: 'margin-bottom:8px' }, user.email), h('div', { class: 'mu', style: 'margin-bottom:8px;word-break:break-all' }, 'UID: ' + user.uid + ' | Admin check: ' + adminInfo),
-    fld('name', 'Full name'), fld('phone', 'Phone'), fld('location', 'Location'), fld('skills', 'Skills (comma separated)'), fld('bio', 'About you', true),
-    h('button', { class: 'btn pri', onclick: () => { const d = { email: user.email, created: profile.created || Date.now() }; for (const k in f) d[k] = f[k].value.trim(); setDoc(doc(db, 'users', user.uid), d).then(() => { toast = 'Profile saved ✓'; render(); }).catch(fail); } }, 'Save profile')));
+  const fld = (k, l, area, ph) => { f[k] = h(area ? 'textarea' : 'input', { rows: 3, placeholder: ph || '' }); f[k].value = profile[k] || ''; return [h('label', {}, l), f[k]]; };
+  const keys = ['name', 'phone', 'location', 'skills', 'bio', 'cv', 'photo'];
+  const pct = Math.round(keys.filter(k => profile[k]).length / keys.length * 100);
+  const file = h('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: e => {
+    const fl = e.target.files[0]; if (!fl) return;
+    const img = new Image(), r = new FileReader();
+    r.onload = () => { img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 200; const s = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 200, 200);
+      setDoc(udoc(), { photo: c.toDataURL('image/jpeg', 0.8) }, { merge: true }).then(() => say('Photo updated ✓')).catch(fail);
+    }; img.src = r.result; };
+    r.readAsDataURL(fl);
+  } });
+  m.append(h('div', { class: 'card' }, h('div', { class: 'row', style: 'gap:14px;margin-bottom:12px' }, av(profile, 72), h('div', {}, h('h2', {}, profile.name || 'Your profile'), h('div', { class: 'mu' }, user.email), h('button', { class: 'btn sm', style: 'margin-top:6px', onclick: () => file.click() }, '📷 Change photo'))), file,
+    h('label', {}, 'Profile completeness: ' + pct + '%'), h('div', { class: 'bar' }, h('i', { style: `--w:${pct}%` })),
+    fld('name', 'Full name'), fld('phone', 'Phone'), fld('location', 'Location'), fld('skills', 'Skills (comma separated)'), fld('bio', 'About you', true), fld('cv', 'CV link (Google Drive, Dropbox…)', false, 'https://'),
+    h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: () => { const d = { email: user.email, created: profile.created || Date.now() }; for (const k in f) d[k] = f[k].value.trim(); setDoc(udoc(), d, { merge: true }).then(() => say('Profile saved ✓')).catch(fail); } }, 'Save profile'),
+      h('button', { class: 'btn bad', onclick: () => { signOut(auth); go('jobs'); } }, 'Log out'))));
 }
 
 function vAdmin(m) {
-  m.append(h('div', { class: 'stats' }, [['Jobs', jobs.length], ['Users', allUsers.length], ['Applications', allApps.length]].map(([l, n]) => h('div', {}, h('b', {}, n), h('span', { class: 'mu' }, l)))));
-  m.append(h('div', { class: 'row', style: 'margin-bottom:12px' }, ['jobs', 'users'].map(t => h('button', { class: 'btn ' + (tab === t ? 'pri' : ''), onclick: () => { tab = t; render(); } }, t === 'jobs' ? 'Manage jobs' : 'Users'))));
-  tab === 'jobs' ? adminJobs(m) : adminUsers(m);
+  m.append(h('div', { class: 'chips' }, [['overview', 'Overview'], ['jobs', 'Jobs'], ['people', 'People']].map(([k, l]) => h('button', { class: 'chip' + (tab === k ? ' on' : ''), onclick: () => { tab = k; anim = true; render(); } }, l))));
+  ({ overview: adminOverview, jobs: adminJobs, people: adminPeople })[tab](m);
+}
+
+function adminOverview(m) {
+  const hired = allApps.filter(a => a.status === 'Hired').length;
+  const g = h('div', { class: 'stats' });
+  [['Open jobs', jobs.filter(j => j.open !== false).length], ['Users', allUsers.length], ['Applications', allApps.length], ['Hired', hired]].forEach(([l, n]) => { const b = h('b', {}, '0'); g.append(h('div', { class: 'stat' }, b, h('span', { class: 'mu' }, l))); countUp(b, n); });
+  m.append(g);
+  const tot = allApps.length || 1;
+  m.append(h('div', { class: 'card' }, h('h2', {}, 'Application pipeline'), STATUSES.map(s => { const n = allApps.filter(a => a.status === s).length; return [h('div', { class: 'row sp mu' }, h('span', {}, s), h('span', {}, n)), h('div', { class: 'bar' }, h('i', { style: `--w:${n / tot * 100}%` }))]; })));
+  m.append(h('div', { class: 'card' }, h('h2', {}, 'Recent applications'), allApps.length ? allApps.slice().sort((a, b) => b.at - a.at).slice(0, 5).map(a => { const u = allUsers.find(x => x.id === a.uid) || {}; return h('div', { class: 'row', style: 'margin:8px 0' }, av(u, 32), h('div', {}, h('div', {}, (u.name || u.email || 'User') + ' → ' + a.title), h('div', { class: 'mu' }, a.status + ' · ' + ago(a.at)))); }) : h('div', { class: 'mu' }, 'Nothing yet.')));
+  m.append(h('button', { class: 'btn', onclick: exportCsv }, '⬇️ Export applications (CSV)'));
+}
+
+function exportCsv() {
+  const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+  const rows = [['Name', 'Email', 'Phone', 'Job', 'Company', 'Status', 'Date', 'Note']].concat(allApps.map(a => { const u = allUsers.find(x => x.id === a.uid) || {}; return [u.name, u.email, u.phone, a.title, a.company, a.status, new Date(a.at).toLocaleDateString(), a.note]; }));
+  const l = h('a', { href: URL.createObjectURL(new Blob([rows.map(r => r.map(esc).join(',')).join('\n')], { type: 'text/csv' })), download: 'applications.csv' });
+  document.body.append(l); l.click(); l.remove();
 }
 
 function adminJobs(m) {
   const j = jobs.find(x => x.id === editing) || {};
-  const f = {};
-  const fld = (k, l, area) => { f[k] = h(area ? 'textarea' : 'input', { rows: 4 }); f[k].value = j[k] || ''; return [h('label', {}, l), f[k]]; };
-  m.append(h('div', { class: 'card' }, h('h2', {}, editing ? 'Edit job' : 'Add a job'),
-    fld('title', 'Title'), fld('company', 'Company'), fld('location', 'Location'), fld('type', 'Type (Full-time, Remote…)'), fld('salary', 'Salary'), fld('desc', 'Description', true),
-    h('div', { class: 'row' },
-      h('button', { class: 'btn pri', onclick: () => {
-        const d = { open: j.open !== false, created: j.created || Date.now() };
-        for (const k in f) d[k] = f[k].value.trim();
-        if (!d.title) { toast = 'Title is required.'; return render(); }
-        setDoc(doc(db, 'jobs', editing || 'j' + Date.now().toString(36)), d).then(() => { editing = null; toast = 'Job saved ✓'; render(); }).catch(fail);
-      } }, 'Save job'),
-      editing && h('button', { class: 'btn', onclick: () => { editing = null; render(); } }, 'Cancel'))));
-  jobs.forEach(x => m.append(jobCard(x, h('div', { class: 'row' },
-    h('button', { class: 'btn sm', onclick: () => { editing = x.id; render(); scrollTo(0, 0); } }, 'Edit'),
-    h('button', { class: 'btn sm', onclick: () => updateDoc(doc(db, 'jobs', x.id), { open: x.open === false }).catch(fail) }, x.open === false ? 'Reopen' : 'Close'),
-    h('button', { class: 'btn sm bad', onclick: () => { if (x._c) deleteDoc(doc(db, 'jobs', x.id)).catch(fail); else { x._c = 1; toast = 'Tap Delete again to confirm.'; render(); } } }, 'Delete')))));
+  if (!showForm && !editing) m.append(h('button', { class: 'btn pri', style: 'margin-bottom:12px', onclick: () => { showForm = true; render(); } }, '＋ New job'));
+  else {
+    const f = {};
+    const fld = (k, l, area) => { f[k] = h(area ? 'textarea' : 'input', { rows: 4 }); f[k].value = j[k] || ''; return [h('label', {}, l), f[k]]; };
+    f.type = h('select', {}, TYPES.map(t => h('option', {}, t))); f.type.value = j.type || TYPES[0];
+    m.append(h('div', { class: 'card rise' }, h('h2', {}, editing ? 'Edit job' : 'Add a job'), fld('title', 'Title'), fld('company', 'Company'), fld('location', 'Location'), h('label', {}, 'Type'), f.type, fld('salary', 'Salary'), fld('desc', 'Description', true),
+      h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: () => {
+        const d = { open: j.open !== false, created: j.created || Date.now() }; for (const k in f) d[k] = f[k].value.trim();
+        if (!d.title) return say('Title is required', true);
+        setDoc(doc(db, 'jobs', editing || 'j' + Date.now().toString(36)), d).then(() => { editing = null; showForm = false; render(); say('Job saved ✓'); }).catch(fail);
+      } }, 'Save job'), h('button', { class: 'btn', onclick: () => { editing = null; showForm = false; render(); } }, 'Cancel'))));
+  }
+  m.append(h('input', { placeholder: 'Search jobs…', value: jq, oninput: e => { jq = e.target.value; draw(); } }));
+  const list = h('div'); m.append(list);
+  const draw = () => {
+    list.replaceChildren();
+    jobs.filter(x => [x.title, x.company, x.location].join(' ').toLowerCase().includes(jq.toLowerCase())).forEach((x, i) => {
+      const n = allApps.filter(a => a.jobId === x.id).length;
+      list.append(h('div', { class: 'card' + (anim ? ' rise' : ''), style: `animation-delay:${Math.min(i, 8) * 50}ms` },
+        h('div', { class: 'row sp' }, h('h2', {}, x.title), x.open === false && h('span', { class: 'tag' }, 'Closed')),
+        h('div', { class: 'mu' }, [x.company, x.location, x.type].filter(Boolean).join(' · ')), h('div', { class: 'tag', style: 'display:inline-block;margin:8px 0' }, n + ' applicant' + (n === 1 ? '' : 's')),
+        h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => { editing = x.id; render(); scrollTo(0, 0); } }, 'Edit'),
+          h('button', { class: 'btn sm', onclick: () => updateDoc(doc(db, 'jobs', x.id), { open: x.open === false }).catch(fail) }, x.open === false ? 'Reopen' : 'Close'),
+          h('button', { class: 'btn sm bad', onclick: e => { if (e.currentTarget.dataset.c) deleteDoc(doc(db, 'jobs', x.id)).catch(fail); else { e.currentTarget.dataset.c = 1; e.currentTarget.textContent = 'Tap again to confirm'; } } }, 'Delete'))));
+    });
+    if (!jobs.length) list.append(h('div', { class: 'empty' }, h('b', {}, '📭'), 'No jobs yet. Add your first one.'));
+  };
+  draw();
 }
 
-function adminUsers(m) {
-  if (!allUsers.length) m.append(h('p', { class: 'mu' }, 'No users yet.'));
-  allUsers.forEach(x => {
-    const apps = allApps.filter(a => a.uid === x.id);
-    m.append(h('div', { class: 'card' }, h('h2', {}, x.name || 'Unnamed'),
-      h('div', { class: 'mu' }, [x.email, x.phone, x.location].filter(Boolean).join(' · ')),
-      x.skills && h('div', { style: 'margin:6px 0' }, x.skills),
-      x.bio && h('div', { class: 'mu', style: 'white-space:pre-wrap' }, x.bio),
-      apps.length ? h('div', { style: 'margin-top:10px' }, h('label', {}, 'Applications'), apps.map(a => h('div', { class: 'row', style: 'margin-top:6px;justify-content:space-between' },
-        h('span', {}, a.title + ' — ' + a.company),
-        (() => { const s = h('select', { style: 'width:auto;margin:0', onchange: e => updateDoc(doc(db, 'applications', a.id), { status: e.target.value }).catch(fail) });
-          ['Submitted', 'Reviewing', 'Interview', 'Hired', 'Rejected'].forEach(o => { const op = h('option', {}, o); if (o === a.status) op.selected = true; s.append(op); }); return s; })()))) : h('div', { class: 'mu' }, 'No applications.')));
-  });
+function adminPeople(m) {
+  m.append(h('input', { placeholder: 'Search people by name or email…', value: uq, oninput: e => { uq = e.target.value; draw(); } }));
+  const list = h('div'); m.append(list);
+  const draw = () => {
+    list.replaceChildren();
+    const r = allUsers.filter(u => [u.name, u.email, u.skills, u.location].join(' ').toLowerCase().includes(uq.toLowerCase()));
+    if (!r.length) list.append(h('div', { class: 'empty' }, h('b', {}, '👥'), 'No users found.'));
+    r.forEach((x, i) => {
+      const apps = allApps.filter(a => a.uid === x.id), cv = safeUrl(x.cv);
+      list.append(h('div', { class: 'card' + (anim ? ' rise' : ''), style: `animation-delay:${Math.min(i, 8) * 50}ms` },
+        h('div', { class: 'row', style: 'gap:12px' }, av(x, 46), h('div', {}, h('h2', { style: 'margin:0' }, x.name || 'Unnamed'), h('div', { class: 'mu' }, [x.location, x.phone].filter(Boolean).join(' · ')))),
+        x.skills && h('div', { style: 'margin:8px 0' }, x.skills), x.bio && h('div', { class: 'mu', style: 'white-space:pre-wrap' }, x.bio),
+        h('div', { class: 'row', style: 'margin:8px 0' }, x.email && h('a', { class: 'btn sm', href: 'mailto:' + encodeURIComponent(x.email) }, '✉️ Email'), x.phone && h('a', { class: 'btn sm', href: 'tel:' + encodeURIComponent(x.phone) }, '📞 Call'), cv && h('a', { class: 'btn sm', href: cv, target: '_blank', rel: 'noopener noreferrer' }, '📎 CV')),
+        apps.length ? apps.map(a => h('div', { style: 'margin-top:8px' }, h('div', { class: 'row sp' }, h('span', {}, a.title + ' — ' + a.company),
+          (() => { const s = h('select', { style: 'width:auto;margin:0', onchange: e => updateDoc(doc(db, 'applications', a.id), { status: e.target.value }).then(() => say('Status updated')).catch(fail) }); STATUSES.forEach(o => s.append(h('option', {}, o))); s.value = a.status; return s; })()),
+          a.note && h('div', { class: 'mu' }, '“' + a.note + '”'))) : h('div', { class: 'mu' }, 'No applications.')));
+    });
+  };
+  draw();
 }
 </script></body></html>
